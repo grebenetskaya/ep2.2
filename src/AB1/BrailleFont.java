@@ -10,10 +10,10 @@ import AB1.Interfaces.Encoder;
 public class BrailleFont implements AB1.Interfaces.Font {
 
     // TODO: choose appropriate access modifier (public/private)
-    public final int height;   // height of characters
+    private final int height;   // height of characters
 
     // TODO: choose appropriate access modifier (public/private)
-    public final int width;    // width of characters (remark: font is monospaced)
+    private final int width;    // width of characters (remark: font is monospaced)
 
     /**
      * A 3-dimensional array containing printable Braille characters (bitmaps) in ascending alphabetic order.
@@ -25,7 +25,7 @@ public class BrailleFont implements AB1.Interfaces.Font {
      *
      */
     // TODO: choose appropriate access modifier (public/private)
-    public final char[][][] lowerCaseLetters;    // bitmaps for all lowercase letters
+    private final char[][][] lowerCaseLetters;    // bitmaps for all lowercase letters
 
     /**
      * Represents the white space character .
@@ -33,7 +33,7 @@ public class BrailleFont implements AB1.Interfaces.Font {
      * <p>The array is initialized during the construction of the {@code BrailleFont} object.</p>
      */
     // TODO: choose appropriate access modifier (public/private)
-    public final char[][] whiteSpace;    // bitmap for the white space character (contains space symbols only)
+    private final char[][] whiteSpace;    // bitmap for the white space character (contains space symbols only)
 
 
     /**
@@ -49,6 +49,32 @@ public class BrailleFont implements AB1.Interfaces.Font {
     // TODO: choose appropriate access modifier (public/private)
     public BrailleFont(int height, int width, char dotSymbol, char spaceSymbol, Encoder encoder) {
         // TODO: implementation
+        this.height = height;
+        this.width = width;
+        this.lowerCaseLetters = new char[26][height][width];
+        this.whiteSpace = new char[height][width];
+
+        for (char letter = 'a'; letter <= 'z'; letter++) {
+            int binaryRepresentation = encoder.toBinary(letter);
+            char[] bits = new char[height * width];
+            for (int i = (height * width) - 1; i >= 0; i--){
+                bits[i] = ((binaryRepresentation >>> i) & 1) == 1 ? dotSymbol : spaceSymbol;;
+            }
+            int counter = 0;
+            for (int column = 0; column < width; column++) {
+                for (int row = 0; row < height; row++) {
+                    lowerCaseLetters[letter - 97][row][column] = bits[counter];
+                    counter++;
+                }
+            }
+        }
+
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                whiteSpace[i][j] = spaceSymbol;
+            }
+        }
+
     }
 
 
@@ -64,7 +90,10 @@ public class BrailleFont implements AB1.Interfaces.Font {
     @Override
     public char[][] getBitmap(char character) {
         // TODO: implementation
-        return null;
+        if(character == ' '){
+            return whiteSpace;
+        }
+        return lowerCaseLetters[(int) character - 97];
     }
 
     /**
@@ -76,7 +105,7 @@ public class BrailleFont implements AB1.Interfaces.Font {
     @Override
     public int getHeight(){
         // TODO: implementation
-    	return 0;
+    	return this.height;
     }
     /**
      * Returns the font's width (the font is monospaced).
@@ -87,6 +116,6 @@ public class BrailleFont implements AB1.Interfaces.Font {
     @Override
     public int getWidth(){
         // TODO: implementation
-        return 0;
+        return this.width;
     }
 }

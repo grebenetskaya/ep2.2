@@ -14,16 +14,16 @@ import AB1.Interfaces.Font;
  */
 public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
-    public char[][] lineBuffer;    // buffer that holds output (bitmaps of printed braille characters)
+    private char[][] lineBuffer;    // buffer that holds output (bitmaps of printed braille characters)
 
     // TODO: choose appropriate access modifier (public/private)
-    public final Font font;        // font used to render output
+    private final Font font;        // font used to render output
 
     // TODO: choose appropriate access modifier (public/private)
-    public final int spacing;      // spacing between braille characters (measured in output columns)
+    private final int spacing;      // spacing between braille characters (measured in output columns)
 
     // TODO: choose appropriate access modifier (public/private)
-    public int cursorPosition;     // position within the lineBuffer where the next braille character will be printed
+    private int cursorPosition;     // position within the lineBuffer where the next braille character will be printed
 
     /**
      * Constructs a LinePrinter for rendering printable Braille text.
@@ -39,6 +39,10 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public LinePrinter(Font font, int lineLength, int spacing) {
         // TODO: implementation
+        this.font = font;
+        this.spacing = spacing;
+        this.cursorPosition = 0;
+        createLineBuffer(lineLength, font.getHeight(), font.getWidth());
     }
 
     /**
@@ -60,7 +64,14 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public void createLineBuffer(int lineLength, int cellHeight, int cellWidth){
         // TODO: implementation
-
+        cursorPosition = 0;
+        int width = lineLength * (cellWidth + spacing) - spacing;
+        lineBuffer = new char[cellHeight][width];
+        for (int i = 0; i < cellHeight; i++) {
+            for (int j = 0; j < width; j++) {
+                lineBuffer[i][j] = ' ';
+            }
+        }
     }
 
     /**
@@ -73,7 +84,7 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public char[] getLineBufferRow(int index){
         // TODO: implementation
-        return null;
+        return lineBuffer[index];
     }
 
 
@@ -83,7 +94,9 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public void clearLine(){
         // TODO: implementation
-
+        cursorPosition = 0;
+        int lineLEN = Math.round((float) lineBuffer[0].length / (font.getWidth() + spacing));
+        createLineBuffer(lineLEN, font.getHeight(), font.getWidth());
     }
 
     /**
@@ -100,6 +113,14 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public void printCharacter(char character){
         // TODO: implementation
+        char[][] bits = font.getBitmap(character);
+        int startPos = cursorPosition * (font.getWidth() + spacing);
+        for (int i = 0; i < font.getHeight(); i++) {
+            for (int j = 0; j < font.getWidth(); j++) {
+                lineBuffer[i][startPos + j] = bits[i][j];
+            }
+        }
+        cursorPosition++;
 
     }
 
@@ -112,7 +133,12 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public void printString(String string){
         // TODO: implementation
-
+        for (char letter : string.toCharArray()) {
+                if(letter < 'a' && letter != ' '){
+                    letter += 32;
+                }
+                printCharacter(letter);
+        }
     }
 
     /**
@@ -122,6 +148,9 @@ public class LinePrinter {
     // TODO: choose appropriate access modifier (public/private)
     public void flush(){
         // TODO: implementation
-
+        for (char[] line : lineBuffer) {
+            System.out.println(line);
+        }
+        clearLine();
     }
 }
