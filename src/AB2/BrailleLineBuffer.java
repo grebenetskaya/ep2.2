@@ -2,6 +2,8 @@ package AB2;
 
 import AB2.Interfaces.LineBuffer;
 
+import java.util.Arrays;
+
 /**
  * The {@code BrailleLineBuffer} class implements an abstract data type for handling printable representation of
  * Braille text lines of arbitrary length.
@@ -18,6 +20,11 @@ public class BrailleLineBuffer implements LineBuffer {
     private char[][][] buffer; // array of 2-dimensional matrices (bitmaps) representing the text line (DO NOT CHANGE)
 
     // TODO: your variables go here
+    private double growthFactor;
+    private double reductionRatio;
+    private int size;
+    private int count;
+    private int initialSize;
 
     /**
      * Constructs a {@code BrailleLineBuffer} object.
@@ -32,6 +39,13 @@ public class BrailleLineBuffer implements LineBuffer {
      */
     public BrailleLineBuffer(int initialSize, double growthFactor, double reductionRatio) {
         // TODO: implementation
+        this.buffer = new char[initialSize][][];
+        this.size = initialSize;
+        this.growthFactor = growthFactor;
+        this.reductionRatio = reductionRatio;
+        this.count = 0;
+        this.initialSize = initialSize;
+
     }
 
     /**
@@ -42,7 +56,7 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public int size() {
         // TODO: implementation
-        return 0;
+        return this.size;
     }
 
     /**
@@ -53,7 +67,7 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public int count() {
         // TODO: implementation
-        return 0;
+        return this.count;
     }
 
     /**
@@ -73,6 +87,10 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public void expandBuffer() {
         // TODO: implementation
+        int newSize = (int) Math.ceil(size * growthFactor);
+        buffer = Arrays.copyOf(buffer, newSize);
+        size = newSize;
+
     }
 
     /**
@@ -96,6 +114,21 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public void reduceBuffer() {
         // TODO: implementation
+        double currentRatio = (double) count / size;
+        if (currentRatio <= reductionRatio) {
+            int newSize;
+            if (growthFactor == 2.0) {
+                newSize = count << 1;
+            } else {
+                newSize = (int) Math.ceil(count * growthFactor);
+            }
+            if (newSize < size && newSize >= initialSize) {
+                char[][][] newBuffer = new char[newSize][][];
+                System.arraycopy(buffer, 0, newBuffer, 0, count);
+                buffer = newBuffer;
+                size = newSize;
+            }
+        }
     }
 
     /**
@@ -109,6 +142,10 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public void push(char[][] bitmap) {
         // TODO: implementation
+        if (count >= size) {
+            expandBuffer();
+        }
+        buffer[count++] = bitmap;
     }
 
     /**
@@ -120,7 +157,12 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public char[][] pop() {
         // TODO: implementation
-        return null;
+        if (count == 0) return null;
+        char[][] last = buffer[count - 1];
+        buffer[count - 1] = null;
+        count--;
+        reduceBuffer();
+        return last;
     }
 
     /**
@@ -140,7 +182,16 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public boolean insert(int cursorPosition, char[][] bitmap) {
         // TODO: implementation
-        return false;
+        if (cursorPosition < 0 || cursorPosition > count) {
+            return false;
+        }
+        if (count >= size) {
+            expandBuffer();
+        }
+        System.arraycopy(buffer, cursorPosition, buffer, cursorPosition + 1, count - cursorPosition);
+        buffer[cursorPosition] = bitmap;
+        count++;
+        return true;
     }
 
     /**
@@ -158,7 +209,14 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public boolean delete(int cursorPosition) {
         // TODO: implementation
-        return false;
+        if (cursorPosition < 0 || cursorPosition >= count) {
+            return false;
+        }
+        System.arraycopy(buffer, cursorPosition + 1, buffer, cursorPosition, count - cursorPosition - 1);
+        buffer[count - 1] = null;
+        count--;
+        reduceBuffer();
+        return true;
     }
 
     /**
@@ -169,6 +227,9 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public void clearBuffer() {
         // TODO: implementation
+        this.size = initialSize;
+        this.buffer = new char[initialSize][][];
+        this.count = 0;
     }
 
     /**
@@ -184,7 +245,26 @@ public class BrailleLineBuffer implements LineBuffer {
     @Override
     public String[] renderScanlines(int spacing) {
         // TODO: implementation
-        return null;
+        int height = buffer[0].length;
+        String[] lines = new String[height];
+        String spaceBetween = "";
+        for (int i = 0; i < spacing; i++) {
+            spaceBetween += " ";
+        }
+
+        for (int row = 0; row < height; row++) {
+            String line = "";
+            for (int i = 0; i < count; i++) {
+                for (int col = 0; col < buffer[i][row].length; col++) {
+                    line += buffer[i][row][col];
+                }
+                if (i < count - 1) {
+                    line += spaceBetween;
+                }
+            }
+            lines[row] = line;
+        }
+        return lines;
     }
 
     /**

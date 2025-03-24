@@ -22,12 +22,13 @@ public class AdvancedLinePrinter {
         (provided that you do not add further public methods or variables to {@code BrailleLineBuffer}).
     */
     // TODO: uncomment declaration
-    // private final LineBuffer lineBuffer;  // buffer that holds output (bitmaps of printed braille characters)
+     private final LineBuffer lineBuffer;  // buffer that holds output (bitmaps of printed braille characters)
 
     // TODO: uncomment declaration
-    //private final Font font;        // font used to render output
+    private final Font font;        // font used to render output
 
     // TODO: your variables go here
+    private int spacing;
 
 
     /**
@@ -42,6 +43,9 @@ public class AdvancedLinePrinter {
      */
     public AdvancedLinePrinter(Font font, int spacing, LineBuffer lineBuffer) {
         // TODO: implementation
+        this.font = font;
+        this.spacing = spacing;
+        this.lineBuffer = lineBuffer;
     }
 
     /**
@@ -49,6 +53,7 @@ public class AdvancedLinePrinter {
      */
     public void clearLine() {
         // TODO: implementation
+        lineBuffer.clearBuffer();
     }
 
     /**
@@ -62,6 +67,8 @@ public class AdvancedLinePrinter {
      */
     public void printCharacter(char character) {
         // TODO: implementation
+        char[][] bitmap = font.getBitmap(character);
+        lineBuffer.push(bitmap);
     }
 
     /**
@@ -76,6 +83,7 @@ public class AdvancedLinePrinter {
      */
     public void printBackSpace() {
         // TODO: implementation
+        lineBuffer.pop();
     }
 
     /**
@@ -85,6 +93,9 @@ public class AdvancedLinePrinter {
      */
     public void printString(String string) {
         // TODO: implementation
+        for (int i = 0; i < string.length(); i++) {
+            printCharacter(string.charAt(i));
+        }
     }
 
     /**
@@ -93,6 +104,13 @@ public class AdvancedLinePrinter {
      */
     public void flush() {
         // TODO: implementation
+        String[] scanline = lineBuffer.renderScanlines(spacing);
+        if (scanline != null) {
+            for (String line : scanline) {
+                System.out.println(line);
+            }
+        }
+        clearLine();
     }
 
 
@@ -108,6 +126,8 @@ public class AdvancedLinePrinter {
      */
     public void insertCharacter(int position, char character) {
         // TODO: implementation
+        char[][] bitmap = font.getBitmap(character);
+        lineBuffer.insert(position, bitmap);
     }
 
     /**
@@ -119,6 +139,7 @@ public class AdvancedLinePrinter {
      */
     public void deleteCharacter(int position) {
         // TODO: implementation
+        lineBuffer.delete(position);
     }
 
     /**
@@ -129,6 +150,7 @@ public class AdvancedLinePrinter {
      */
     public void setSpacing(int spacing) {
         // TODO: implementation
+        this.spacing = spacing;
     }
 
     /**
@@ -139,6 +161,6 @@ public class AdvancedLinePrinter {
      */
     public int getSpacing() {
         // TODO: implementation
-        return 0;
+        return this.spacing;
     }
 }
