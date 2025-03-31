@@ -24,7 +24,7 @@ public class BrailleListBuffer implements ListBuffer {
      *             a Braille character as a bitmap.
      */
     BrailleListBuffer(List list) {  // Hint: pass your BrailleLinkedList to this constructor
-        // TODO: implementation
+        this.list= list;        // new BrailleLinkedList();
     }
 
     /**
@@ -34,8 +34,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public int size() {
-        // TODO: implementation
-        return 0;
+        return list.size();
     }
 
     /**
@@ -47,7 +46,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public void push(char[][] bitmap) {
-        // TODO: implementation
+        list.addLast(new ListNode(bitmap));
     }
 
     /**
@@ -59,8 +58,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public char[][] pop() {
-        // TODO: implementation
-        return null;
+        return list.removeLast().getBitmap();
     }
 
     /**
@@ -73,7 +71,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public void insert(int position, char[][] bitmap) {
-        // TODO: implementation
+        list.insert(new ListNode(bitmap), position);
     }
 
     /**
@@ -87,8 +85,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public char[][] delete(int position) {
-        // TODO: implementation
-        return null;
+        return list.remove(position).getBitmap();
     }
 
     /**
@@ -99,7 +96,7 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public void clearBuffer() {
-        // TODO: implementation
+        list.clear();
     }
 
     /**
@@ -114,7 +111,37 @@ public class BrailleListBuffer implements ListBuffer {
      */
     @Override
     public String[] renderScanlines(int spacing) {
-        // TODO: implementation
-        return null;
+        if (list.size() == 0) {
+            return null;
+        }
+
+        StringBuilder[] lines = new StringBuilder[3];
+        for (int i = 0; i < 3; i++) {
+            lines[i] = new StringBuilder();
+        }
+
+        ListNode current = list.getFirst();
+        while (current != null) {
+            char[][] bitmap = current.getBitmap();
+
+            for (int row = 0; row < 3; row++) {
+                lines[row].append(bitmap[row][0]);
+                lines[row].append(bitmap[row][1]);
+            }
+            if (current.getNext() != null) {
+                String space = " ".repeat(spacing);
+                for (int row = 0; row < 3; row++) {
+                    lines[row].append(space);
+                }
+            }
+            current = current.getNext();
+        }
+
+        return new String[]{
+            lines[0].toString(),
+            lines[1].toString(),
+            lines[2].toString()
+        };
     }
+
 }

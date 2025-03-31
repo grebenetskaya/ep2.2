@@ -14,15 +14,15 @@ import AB3.Provided.ListNode;
 public class BrailleLinkedList implements List {
     private ListNode head;
     private ListNode tail;
-
-    // TODO: (optional) variable declarations
+    private int size;
 
 
     /**
      * Constructor initializes an empty BrailleLinkedList.
      */
     public BrailleLinkedList() {
-        // TODO: implementation
+        head = tail = null;
+        this.size = 0;
     }
 
     /**
@@ -32,8 +32,7 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public int size() {
-        // TODO: implementation
-        return 0;
+        return this.size;
     }
 
     /**
@@ -46,7 +45,15 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public void addFirst(ListNode newNode) {
-        // TODO: implementation
+        if (newNode == null) {
+            return;
+        }else if(head == null){
+            head = tail = newNode;
+        } else{
+            newNode.setNext(head);
+            head = newNode;
+        }
+        size++;
     }
 
     /**
@@ -57,8 +64,11 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode getFirst() {
-        // TODO: implementation
-        return null;
+        if(head == null){
+            return null;
+        }else{
+            return head;
+        }
     }
 
     /**
@@ -72,8 +82,15 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode removeFirst() {
-        // TODO: implementation
-        return null;
+        if(head == null){
+            return null;
+        } else {
+            ListNode first = head;
+            head = head.getNext();
+            first.setNext(null);
+            size--;
+            return first;
+        }
     }
 
     /**
@@ -86,7 +103,15 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public void addLast(ListNode newNode) {
-        // TODO: implementation
+        if(newNode == null){
+            return;
+        }else if (head == null) {
+            head = tail = newNode;
+        }else{
+            tail.setNext(newNode);
+            tail = newNode;
+        }
+        size++;
     }
 
     /**
@@ -97,8 +122,11 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode getLast() {
-        // TODO: implementation
-        return null;
+        if(head == null){
+            return null;
+        }else{
+            return tail;
+        }
     }
 
     /**
@@ -112,8 +140,24 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode removeLast() {
-        // TODO: implementation
-        return null;
+        if(head == null){
+            return null;
+        }else if(size == 1){
+            ListNode last = head;
+            head = tail = null;
+            size = 0;
+            return last;
+        }else{
+            ListNode current = head;
+            while(current.getNext() != tail){
+                current = current.getNext();
+            }
+            ListNode last = tail;
+            tail = current;
+            tail.setNext(null);
+            size--;
+            return last;
+        }
     }
 
     /**
@@ -126,8 +170,18 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode get(int index) {
-        // TODO: implementation
-        return null;
+        if(head == null || index < 0 || index >= size){
+            return null;
+        }else{
+            ListNode current = head;
+            int counter = 0;
+            while(counter != index){
+                current = current.getNext();
+                counter++;
+            }
+            return current;
+        }
+
     }
 
     /**
@@ -144,7 +198,26 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public void insert(ListNode newNode, int index) {
-        // TODO: implementation
+        if(newNode == null){
+            return;
+        }else if(head == null){
+            head = tail = newNode;
+        } else if (index <= 0) {
+            addFirst(newNode);
+        } else if(index >= size){
+            addLast(newNode);
+        } else {
+            ListNode current = head;
+            int counter = 0;
+            while(counter != index - 1){
+                current = current.getNext();
+                counter++;
+            }
+            ListNode next = current.getNext();
+            current.setNext(newNode);
+            newNode.setNext(next);
+        }
+        size++;
     }
 
 
@@ -161,8 +234,25 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public ListNode remove(int index) {
-        // TODO: implementation
-        return null;
+        if(head == null){
+            return null;
+        } else if (index <= 0) {
+            return removeFirst();
+        } else if(index >= size){
+            return removeLast();
+        } else {
+            ListNode current = head;
+            int counter = 0;
+            while(counter != index - 1){
+                current = current.getNext();
+                counter++;
+            }
+            ListNode next = current.getNext();
+            current.setNext(current.getNext().getNext());
+            next.setNext(null);
+            size--;
+            return next;
+        }
     }
 
     /**
@@ -173,7 +263,7 @@ public class BrailleLinkedList implements List {
      */
     @Override
     public void clear() {
-        // TODO: implementation
+        head = tail = null;
     }
 
     /**

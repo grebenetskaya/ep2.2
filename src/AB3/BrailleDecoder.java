@@ -1,6 +1,7 @@
 package AB3;
 import AB3.Interfaces.Decoder;
 import AB3.Provided.BrailleEncoder;
+import AB3.Provided.TreeNode;
 
 /**
  * The class implements a decoders, which decodes Braille symbols (bitmaps) into ASCII characters.
@@ -23,6 +24,13 @@ public class BrailleDecoder implements Decoder {
      */
     public BrailleDecoder(BrailleEncoder encoder){
         // TODO: implementation
+        decoderTree = new BrailleSymbolTree(encoder);
+        String alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        for (char letter : alphabet.toCharArray()) {
+            char letterLower = Character.toLowerCase(letter);
+            decoderTree.addNode(letterLower);
+
+        }
     }
 
     /**
@@ -42,8 +50,18 @@ public class BrailleDecoder implements Decoder {
      *         and a null character (0) if the input is invalid.
      */
     public char decodeBitmap(char[][] bitMap, char dotSymbol){
-        // TODO: implementation
-        return 0;
+        int result = 0;
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 2; col++) {
+                int resultIndex = row + col * 3;
+                if (bitMap[row][col] == dotSymbol) {
+                    result |= 1 << resultIndex;
+                }
+            }
+        }
+        TreeNode node = this.decoderTree.getNode((byte) result);
+
+        return (node != null && node.getSymbol() != 0) ? node.getSymbol() : ' ';
     }
 }
 

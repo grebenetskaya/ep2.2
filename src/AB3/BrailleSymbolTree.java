@@ -22,7 +22,8 @@ public class BrailleSymbolTree implements Tree {
      *                    <p>Precondition: ( encoder != null )</p>
      */
     public BrailleSymbolTree(BrailleEncoder encoder) {
-        // TODO: implementation
+        this.encoder = encoder;
+        this.root = new TreeNode();
     }
 
     /**
@@ -41,12 +42,36 @@ public class BrailleSymbolTree implements Tree {
      */
     @Override
     public void addNode(char asciiCharacter) {
-        // TODO: implementation
-    }
+        byte number;
+
+        if (asciiCharacter == ' ') {
+            number = 0;
+        } else {
+            char lowerLetter = Character.toLowerCase(asciiCharacter);
+            number = this.encoder.toBinary(lowerLetter);
+        }
+
+        TreeNode current = root;
+        for (int i = 0; i < 7; i++) {
+            int bit = (number >> i) & 1;
+            if (bit == 0) {
+                if (current.getLeft() == null) {
+                    current.setLeft(new TreeNode());
+                }
+                current = current.getLeft();
+            } else {
+                if (current.getRight() == null) {
+                    current.setRight(new TreeNode());
+                }
+                current = current.getRight();
+            }
+        }
+        current.setSymbol(Character.toLowerCase(asciiCharacter));
+        }
 
 
     /**
-     * Traverses the binary tree based on the given encoded Braille representation of a ASCII character and
+     * Traverses the binary tree based on the given encoded Braille representation of an ASCII character and
      * retrieves the corresponding leaf node, or returns {@code null} if the given binary encoding is not found
      * within the tree.
      * <b>The traversal is performed bit by bit, starting from the least significant bit.
@@ -59,8 +84,19 @@ public class BrailleSymbolTree implements Tree {
      */
     @Override
     public TreeNode getNode(byte encoded){
-        // TODO: implementation
-        return null;
+        TreeNode current = root;
+
+        for (int i = 0; i < 7; i++) {
+            int bit = (encoded >> i) & 1;
+            if (bit == 0) {
+                if (current.getLeft() == null) return null;
+                current = current.getLeft();
+            } else {
+                if (current.getRight() == null) return null;
+                current = current.getRight();
+            }
+        }
+        return current;
     }
 
 
