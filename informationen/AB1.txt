@@ -15,6 +15,6 @@ Ausgabe der Tests:
   (0) BrailleFont.getBitmap() [FAIL]
   (1) BrailleFont.getHeight() [OK]
   (2) BrailleFont.getWidth() [OK]
-* BrailleEncoder.java <0.0>
-  (0) BrailleEncoder.toBinary(): implementation and LUT [FAIL]
-Gesamt: 3 Punkte (ohne Aufrundung: 2.31429 Punkte)
+* BrailleEncoder.java <0.5>
+  (0) BrailleEncoder.toBinary(): implementation and LUT [OK]
+Gesamt: 3 Punkte (ohne Aufrundung: 2.81429 Punkte)
