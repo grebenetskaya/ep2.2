@@ -51,8 +51,8 @@ public class BrailleDecoder implements Decoder {
      */
     public char decodeBitmap(char[][] bitMap, char dotSymbol){
         int result = 0;
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 2; col++) {
+        for (int row = 0; row < BITMAP_HEIGHT; row++) {
+            for (int col = 0; col < BITMAP_WIDTH; col++) {
                 int resultIndex = row + col * 3;
                 if (bitMap[row][col] == dotSymbol) {
                     result |= 1 << resultIndex;

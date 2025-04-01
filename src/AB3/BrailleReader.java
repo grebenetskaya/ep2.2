@@ -1,6 +1,6 @@
 package AB3;
 import AB3.Interfaces.Decoder;
-import AB3.Provided.TreeNode;       // added 20:03
+
 
 /**
  * The BrailleReader class provides functionality to translate Braille text lines represented as
@@ -31,11 +31,11 @@ public class BrailleReader {
      *         or the specified position is out of bounds.
      */
     private char[][] getBrailleChar(int position, int spacing, String[] brailleLine){
-        char[][] brailleChar = new char[3][2];
+        char[][] brailleChar = new char[HEIGHT][WIDTH];
 
-        int index = position * (2 + spacing);
+        int index = position * (WIDTH + spacing);
 
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; row < HEIGHT; row++) {
             brailleChar[row][0] = brailleLine[row].charAt(index);
             brailleChar[row][1] = brailleLine[row].charAt(index + 1);
         }
@@ -58,7 +58,7 @@ public class BrailleReader {
         }
 
         int lineLength = brailleLine[0].length();
-        int symbolWidth = 2 + spacing;
+        int symbolWidth = WIDTH + spacing;
 
         if ((lineLength + spacing) % symbolWidth != 0) {
             return "";
