@@ -16,14 +16,14 @@ public class Application {
 
         // create the production "script"
         String[] executiveOrders = {
-                "#TREX",
-                "Mom!200",
-                "Tick!456",
-                "Trick!123",
-                "Track!7",
-                "#EDMONTOSAURUS",
-                "Donald!1",
-                "Daisy!8"
+            "#TREX",
+            "Mom!200",
+            "Tick!456",
+            "Trick!123",
+            "Track!7",
+            "#EDMONTOSAURUS",
+            "Donald!1",
+            "Daisy!8"
         };
         corp.setOrders(executiveOrders);
 

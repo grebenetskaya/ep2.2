@@ -12,7 +12,10 @@ import AB4.Interfaces.Dinosaur;
  */
 public class TyrannosaurusRex implements Dinosaur {
     // TODO: variable declarations
-
+    private int dna;
+    private String name;
+    private Happiness happiness;
+    private static final String species = "TRex";
     /**
      * Constructor for the TyrannosaurusRex class, initializing a new instance
      * of a Tyrannosaurus rex with a specified genetic makeup (DNA) and name.
@@ -25,6 +28,9 @@ public class TyrannosaurusRex implements Dinosaur {
      */
     public TyrannosaurusRex(int dna, String name) {
         // TODO: implementation
+        this.dna = dna;
+        this.name = name;
+        this.happiness = Happiness.ANGRY;
     }
 
     /**
@@ -38,7 +44,7 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public int getDNA() {
         // TODO: implementation
-        return 0;
+        return this.dna;
     }
 
     /**
@@ -49,7 +55,7 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public String getName() {
         // TODO: implementation
-        return null;
+        return this.name;
     }
 
     /**
@@ -61,7 +67,7 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public Happiness getHappiness() {
         // TODO: implementation
-        return null;
+        return this.happiness;
     }
 
     /**
@@ -77,7 +83,12 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public Happiness feed(Food food) {
         // TODO: implementation
-        return null;
+        if (food == Food.MEAT) {
+            happiness = Happiness.HAPPY;
+        } else {
+            happiness = Happiness.ANGRY;
+        }
+        return happiness;
     }
 
     /**
@@ -96,6 +107,7 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public String toString(){
         // TODO: implementation
-        return null;
+        String status = (happiness == Happiness.ANGRY) ? "[DANGER]" : "[OK]";
+        return species + " " + name + " " + status;
     }
 }

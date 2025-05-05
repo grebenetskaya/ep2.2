@@ -22,6 +22,10 @@ public class DinoCorp {
     private AbstractTreeNode population;
 
     // TODO: variable declarations
+    private int factoryCount = 0;
+    private int currentOrderIndex = 0;
+    private AbstractDinosaurFactory activeFactory = null;
+
 
     /**
      * Constructor for the DinoCorp class that initializes the corporation's
@@ -33,6 +37,7 @@ public class DinoCorp {
      */
     DinoCorp(AbstractTreeNode initialPopulation){
         // TODO: implementation
+        this.population = initialPopulation;
     }
 
     /**
@@ -44,7 +49,12 @@ public class DinoCorp {
      */
     public int registerFactory(AbstractDinosaurFactory dinoFactory, String name){
         // TODO: implementation
-        return 0;
+        if (factoryCount < MAX_FACTORIES) {
+            factories[factoryCount] = dinoFactory;
+            factoryNames[factoryCount] = name;
+            return factoryCount++;
+        }
+        return -1;
     }
 
     /**
@@ -55,6 +65,12 @@ public class DinoCorp {
      */
     private boolean activateFactory(String factoryName){
         // TODO: implementation
+        for (int i = 0; i < factoryCount; i++) {
+            if (factoryNames[i].equals(factoryName)) {
+                activeFactory = factories[i];
+                return true;
+            }
+        }
         return false;
     }
 
@@ -66,6 +82,8 @@ public class DinoCorp {
      */
     public void setOrders(String[] productionOrders){
         // TODO: implementation
+        this.orders = productionOrders;
+        this.currentOrderIndex = 0;
     }
 
     /**
@@ -86,6 +104,29 @@ public class DinoCorp {
      */
     public boolean processNextOrder(){
         // TODO: implementation
+        if (currentOrderIndex >= orders.length) return false;
+
+        String order = orders[currentOrderIndex++].trim();
+
+        if (order.startsWith("#")) {
+            String factoryName = order.substring(1).trim();
+            return activateFactory(factoryName);
+        } else if (order.contains("!") && activeFactory != null) {
+            String[] parts = order.split("!");
+            if (parts.length == 2) {
+                try {
+                    String name = parts[0].trim();
+                    int dna = Integer.parseInt(parts[1].trim());
+                    Dinosaur dino = activeFactory.create(dna, name);
+                    if (dino != null) {
+                        population = population.store(dino);
+                        return true;
+                    }
+                } catch (NumberFormatException e) {
+                    // ignore invalid DNA format
+                }
+            }
+        }
         return false;
     }
 
@@ -96,6 +137,10 @@ public class DinoCorp {
      */
     public void feed(Dinosaur.Food food){
         // TODO: implementation
+        Dinosaur[] all = population.flatten();
+        for (Dinosaur dino : all) {
+            dino.feed(food);
+        }
     }
 
     /**
@@ -106,7 +151,14 @@ public class DinoCorp {
      */
     public int countAnimalsByMood(Dinosaur.Happiness mood){
         // TODO: implementation
-        return 0;
+        int count = 0;
+        Dinosaur[] all = population.flatten();
+        for (Dinosaur dino : all) {
+            if (dino.getHappiness() == mood) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -117,7 +169,11 @@ public class DinoCorp {
      */
     public AbstractDinosaurFactory getActiveFactory(){
         // TODO: implementation
-        return null;
+        return activeFactory;
+    }
+
+    public AbstractTreeNode getPopulation() {
+        return population;
     }
 
 }

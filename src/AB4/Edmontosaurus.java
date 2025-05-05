@@ -13,6 +13,10 @@ import AB4.Interfaces.Dinosaur;
  */
 public class Edmontosaurus implements Dinosaur {
     // TODO: variable declarations
+    private int dna;
+    private String name;
+    private Happiness happiness;
+    private static final String species = "Edmontosaurus";
 
     /**
      * Constructor for the Edmontosaurus class, initializing a new instance
@@ -26,6 +30,9 @@ public class Edmontosaurus implements Dinosaur {
      */
     public Edmontosaurus(int dna, String name) {
         // TODO: implementation
+        this.dna = dna;
+        this.name = name;
+        this.happiness = Happiness.HAPPY;
     }
 
     /**
@@ -39,7 +46,7 @@ public class Edmontosaurus implements Dinosaur {
     @Override
     public int getDNA() {
         // TODO: implementation
-        return 0;
+        return this.dna;
     }
 
     /**
@@ -50,7 +57,7 @@ public class Edmontosaurus implements Dinosaur {
     @Override
     public String getName() {
         // TODO: implementation
-        return null;
+        return this.name;
     }
 
     /**
@@ -62,7 +69,7 @@ public class Edmontosaurus implements Dinosaur {
     @Override
     public Happiness getHappiness() {
         // TODO: implementation
-        return null;
+        return this.happiness;
     }
 
     /**
@@ -79,7 +86,16 @@ public class Edmontosaurus implements Dinosaur {
     @Override
     public Happiness feed(Food food) {
         // TODO: implementation
-        return null;
+        if (food == Food.PLANTS) {
+            happiness = Happiness.HAPPY;
+        } else {
+            if (happiness == Happiness.HAPPY) {
+                happiness = Happiness.SAD;
+            } else if (happiness == Happiness.SAD) {
+                happiness = Happiness.ANGRY;
+            }
+        }
+        return happiness;
     }
 
     /**
@@ -95,7 +111,8 @@ public class Edmontosaurus implements Dinosaur {
      */
     public String toString(){
         // TODO: implementation
-        return null;
+        String status = (happiness == Happiness.ANGRY) ? "[DANGER]" : "[OK]";
+        return species + " " + name + " " + status;
     }
 
 }

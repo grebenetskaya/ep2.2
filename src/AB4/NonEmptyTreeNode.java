@@ -14,6 +14,9 @@ import AB4.Interfaces.Dinosaur;
  */
 public class NonEmptyTreeNode implements AbstractTreeNode {
     // TODO: variable declarations
+    private int key;
+    private Dinosaur value;
+    private AbstractTreeNode left, right;
 
     /**
      * Constructs a {@code NonEmptyTreeNode} that containing a given Dinosaur object.
@@ -24,6 +27,10 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     NonEmptyTreeNode(Dinosaur animal) {
         // TODO: implementation
+        this.key = animal.getDNA();
+        this.value = animal;
+        this.left = EmptyTreeNode.NIL;
+        this.right = EmptyTreeNode.NIL;
     }
 
     /**
@@ -40,7 +47,14 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
     @Override
     public AbstractTreeNode store(Dinosaur animal) {
         // TODO: implementation
-        return null;
+        if(animal.getDNA() < this.key){
+            this.left = left.store(animal);
+        }else if(animal.getDNA() > this.key){
+            this.right = right.store(animal);
+        }else{
+            this.value = animal;
+        }
+        return this;
     }
 
     /**
@@ -58,7 +72,18 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
     @Override
     public AbstractTreeNode remove(int dna) {
         // TODO: implementation
-        return null;
+        if(dna < this.key){
+            this.left = left.remove(dna);
+        }else if(dna > this.key){
+            this.right = right.remove(dna);
+        }else{
+            this.value = null;
+        }
+
+        if(value == null && left instanceof EmptyTreeNode && right instanceof EmptyTreeNode){
+            return EmptyTreeNode.NIL;
+        }
+        return this;
     }
 
     /**
@@ -75,7 +100,13 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
     @Override
     public Dinosaur find(int dna) {
         // TODO: implementation
-        return null;
+        if(dna < this.key){
+            return this.left.find(dna);
+        }else if(dna > this.key){
+            return this.right.find(dna);
+        }else{
+            return this.value;
+        }
     }
 
     /**
@@ -90,7 +121,14 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
     @Override
     public Dinosaur findByName(String name) {
         // TODO: implementation
-        return null;
+        if (this.value != null && this.value.getName().equals(name)) {
+            return value;
+        }
+
+        Dinosaur found = left.findByName(name);
+        if (found != null) return found;
+
+        return right.findByName(name);
     }
 
     /**
@@ -107,7 +145,21 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
     @Override
     public Dinosaur[] flatten() {
         // TODO: implementation
-        return null;
+        Dinosaur[] leftArray  = left.flatten();
+        Dinosaur[] rightArray = right.flatten();
+
+        int size = leftArray.length
+            + (value != null ? 1 : 0)
+            + rightArray.length;
+        Dinosaur[] result = new Dinosaur[size];
+
+        int i = 0;
+        for (Dinosaur d : leftArray)  result[i++] = d;
+        if (value != null) result[i++] = value;
+        for (Dinosaur d : rightArray) result[i++] = d;
+
+        return result;
+
     }
 
     // GETTERS AND SETTERS
@@ -119,7 +171,7 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     public int getKey() {
         // TODO: implementation
-        return 0;
+        return this.key;
     }
 
     /**
@@ -129,7 +181,7 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     public AbstractTreeNode getLeft() {
         // TODO: implementation
-        return null;
+        return this.left;
     }
 
     /**
@@ -139,7 +191,7 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     public AbstractTreeNode getRight() {
         // TODO: implementation
-        return null;
+        return this.right;
     }
 
     /**
@@ -150,6 +202,7 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     public void setLeft(AbstractTreeNode left) {
         // TODO: implementation
+        this.left = left;
     }
 
     /**
@@ -160,6 +213,7 @@ public class NonEmptyTreeNode implements AbstractTreeNode {
      */
     public void setRight(AbstractTreeNode right) {
         // TODO: implementation
+        this.right = right;
     }
 
 }
