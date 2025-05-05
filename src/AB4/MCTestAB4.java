@@ -31,7 +31,7 @@ public class MCTestAB4 {
                         new Choice(true, "Y kann Interface oder Klasse sein.                                            (2A)"),
                         new Choice(true, "R kann kein Interface, sondern muss eine Klasse sein.                         (2B)"),
                         new Choice(true, "Die Methode s() muss in R und Y vorhanden sein.                               (2C)"),
-                        new Choice(false, "Durch 'j.s()' wird die Methode in R ausgeführt.                               (2D)"),
+                        new Choice(true, "Durch 'j.s()' wird die Methode in R ausgeführt.                               (2D)"),
                         new Choice(true, "Kommentare zu s() in Y müssen auch auf s() in R zutreffen.                    (2E)")
                 )
         );
