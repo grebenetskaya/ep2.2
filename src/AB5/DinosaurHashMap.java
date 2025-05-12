@@ -24,6 +24,7 @@ public class DinosaurHashMap implements HashMap {
     private int maxBucketSize;   // maximum number of dinos stored within a bucket
 
     // TODO: variable declarations (optional)
+    private int size;
 
     /**
      * Constructs a new instance of DinosaurHashMap with default capacity and default maximum bucket depth.
@@ -34,8 +35,7 @@ public class DinosaurHashMap implements HashMap {
      * will initialize with suitable defaults for efficient operation.</p>
      */
     public DinosaurHashMap() {
-        // TODO: implementation
-
+        this(DEFAULT_NUM_OF_BUCKETS, DEFAULT_MAX_BUCKET_SIZE);
     }
 
     /**
@@ -47,9 +47,13 @@ public class DinosaurHashMap implements HashMap {
      * @param maxBucketSize the maximum number of elements allowed in any single bucket. If less than or equal to 0, the
      *                      default value is used {@code DEFAULT_MAX_BUCKET_SIZE}.
      */
-    public DinosaurHashMap(int capacity, int maxBucketSize) {
-        // TODO: implementation
 
+    public DinosaurHashMap(int capacity, int maxBucketSize) {
+        int actualCapacity = (capacity <= 0) ? DEFAULT_NUM_OF_BUCKETS : capacity;
+        this.maxBucketSize = (maxBucketSize <= 0) ? DEFAULT_MAX_BUCKET_SIZE : maxBucketSize;
+
+        this.buckets = new BucketList[actualCapacity];
+        this.size = 0;
     }
 
     /**
@@ -64,10 +68,24 @@ public class DinosaurHashMap implements HashMap {
      * @return an array of {@code BucketList} objects (each one of type {@code DinosaurBucketList} of new capacity
      *         containing all rehashed elements.
      */
-    private BucketList[] reorganizeBuckets(int newCapacity) {
-        // TODO: implementation
+    private BucketList[] reorganizeBuckets(int newCapacity)
+    {
+        if (newCapacity <= 0) newCapacity = DEFAULT_NUM_OF_BUCKETS;
 
-        return null;
+        BucketList[] newBuckets = new BucketList[newCapacity];
+        DinosaurHashMapIterator iter = new DinosaurHashMapIterator(this.buckets);
+
+        while (iter.hasNext()) {
+            Dinosaur dino = iter.next();
+            int newIndex = (dino.getDNA().hashCode() & 0x7FFFFFFF) % newCapacity;
+
+            if (newBuckets[newIndex] == null) {
+                newBuckets[newIndex] = new DinosaurBucketList();
+            }
+            newBuckets[newIndex].store(dino);
+        }
+
+        return newBuckets;
     }
 
     /**
@@ -85,12 +103,29 @@ public class DinosaurHashMap implements HashMap {
      * @return the previously stored {@code Dinosaur} with the same DNA if one exists, or {@code null} if the dinosaur
      *         is newly added to the hashmap.
      */
+
+
     @Override
     public Dinosaur put(Dinosaur dinosaur) {
-        // TODO: implementation
-        // Hint: use reorganizeBuckets() if any bucket size exceeds the maximum allowed size
+        if (dinosaur == null) {
+            throw new IllegalArgumentException("Dinosaur must not be null");
+        }
 
-        return null;
+        int index = computeBucketIndex(dinosaur.getDNA());
+
+        if (buckets[index] == null) {
+            buckets[index] = new DinosaurBucketList();
+        }
+
+        Dinosaur existing = buckets[index].store(dinosaur);
+        if (existing == null) {
+            size++;
+            if (buckets[index].size() > maxBucketSize) {
+                buckets = reorganizeBuckets(buckets.length * 2);
+            }
+        }
+
+        return existing;
     }
 
     /**
@@ -101,11 +136,12 @@ public class DinosaurHashMap implements HashMap {
      * @param dna the {@code DinosaurDNA} used to locate the associated {@code Dinosaur}. Must not be {@code null}.
      * @return the {@code Dinosaur} object associated with the specified DNA, or {@code null} if no match is found.
      */
+
     @Override
     public Dinosaur get(DinosaurDNA dna) {
-        // TODO: implementation
-
-        return null;
+        int index = computeBucketIndex(dna);
+        BucketList bucket = buckets[index];
+        return bucket != null ? bucket.find(dna) : null;
     }
 
     /**
@@ -118,11 +154,16 @@ public class DinosaurHashMap implements HashMap {
      * @return the removed {@code Dinosaur} object if it was found and removed, or {@code null} if no dinosaur
      *         with the specified DNA exists in the hashmap.
      */
+
     @Override
     public Dinosaur remove(DinosaurDNA dna) {
-        // TODO: implementation
+        int index = computeBucketIndex(dna);
+        BucketList bucket = buckets[index];
+        if (bucket == null) return null;
 
-        return null;
+        Dinosaur removed = bucket.remove(dna);
+        if (removed != null) size--;
+        return removed;
     }
 
     /**
@@ -130,10 +171,15 @@ public class DinosaurHashMap implements HashMap {
      *
      * <p>This operation does not modify the capacity or structure of the hashmap, only the contents.</p>
      */
+
     @Override
     public void clear() {
-        // TODO: implementation
-
+        for (int i = 0; i < buckets.length; i++) {
+            if (buckets[i] != null) {
+                buckets[i].clear();
+            }
+        }
+        size = 0;
     }
 
     /**
@@ -142,20 +188,27 @@ public class DinosaurHashMap implements HashMap {
      * @return the total count of elements in the hashmap as an integer. If the hashmap
      * is empty, returns 0.
      */
+
     @Override
     public int size() {
-        // TODO: implementation
-
-        return 0;
+        return size;
     }
 
     /**
      * Provides a {@code DinosaurHashMapIterator} for this hashmap.
      * @return a {@code DinosaurHashMapIterator} that can be used to iterate over all elements in the hashmap.
      */
-    public DinosaurHashMapIterator iterator() {
-        // TODO: implementation
 
-        return null;
+    public DinosaurHashMapIterator iterator() {
+        return new DinosaurHashMapIterator(buckets);
     }
+
+    /**
+     * Calculates the hash bucket index from the DNA.
+     */
+    private int computeBucketIndex(DinosaurDNA dna) {
+        return (dna.hashCode() & 0x7FFFFFFF) % buckets.length;
+    }
+
+
 }

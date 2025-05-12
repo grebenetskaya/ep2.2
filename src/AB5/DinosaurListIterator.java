@@ -24,7 +24,7 @@ public class DinosaurListIterator {
      */
     public DinosaurListIterator(AbstractListNode current) {
         // TODO: implementation
-
+        this.current = current;
     }
 
     /**
@@ -35,8 +35,8 @@ public class DinosaurListIterator {
      */
     public boolean hasNext() {
         // TODO: implementation
+        return current != null;
 
-        return false;
     }
 
     /**
@@ -49,7 +49,10 @@ public class DinosaurListIterator {
      */
     public Dinosaur next() {
         // TODO: implementation
+        if (!hasNext()) return null;
+        Dinosaur dino = current.value();
+        current = current.next();
+        return dino;
 
-        return null;
     }
 }

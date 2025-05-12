@@ -20,6 +20,7 @@ public class DinosaurHashMapIterator {
 
     // TODO: variable declarations (optional)
 
+
     /**
      * Constructs a {@code DinosaurHashMapIterator}.
      *
@@ -33,7 +34,8 @@ public class DinosaurHashMapIterator {
      */
     public DinosaurHashMapIterator(BucketList[] buckets){
         // TODO: implementation
-
+        this.buckets = buckets;
+        this.currentBucketIterator = this.buckets[this.bucketIndex].iterator();
     }
 
     /**
@@ -48,7 +50,13 @@ public class DinosaurHashMapIterator {
      */
     private boolean setNextNonEmptyBucket(){
         // TODO: implementation
-
+        if (this.bucketIndex < this.buckets.length) this.bucketIndex++;
+        for (; this.bucketIndex < this.buckets.length; this.bucketIndex++) {
+            if (this.buckets[this.bucketIndex] != null) {
+                this.currentBucketIterator = this.buckets[this.bucketIndex].iterator();
+                return true;
+            }
+        }
         return false;
     }
 
@@ -61,8 +69,16 @@ public class DinosaurHashMapIterator {
      */
     public boolean hasNext(){
         // TODO: implementation
+        /*if (currentBucketIterator == null) return false;
 
-        return false;
+        if (currentBucketIterator.hasNext()) {
+            return true;
+        } else {
+            bucketIndex++;
+            return setNextNonEmptyBucket();
+        }*/
+        while (!this.currentBucketIterator.hasNext() && this.setNextNonEmptyBucket());
+        return this.currentBucketIterator.hasNext();
     }
 
     /**
@@ -76,7 +92,11 @@ public class DinosaurHashMapIterator {
      */
     public Dinosaur next(){
         // TODO: implementation
-
-        return null;
+        /*if (hasNext()) {
+            return currentBucketIterator.next();
+        }
+        return null;*/
+        while (!this.currentBucketIterator.hasNext() && this.setNextNonEmptyBucket());
+        return this.currentBucketIterator.next();
     }
 }

@@ -28,7 +28,7 @@ public class TyrannosaurusRex implements Dinosaur {
     public int hashCode() {
         // TODO: implementation
 
-        return 0;
+        return this.dna.hashCode();
     }
 
     /**
@@ -41,7 +41,9 @@ public class TyrannosaurusRex implements Dinosaur {
     @Override
     public boolean equals(Object obj) {
         // TODO: implementation
-
+        if (obj instanceof TyrannosaurusRex tRex) {
+            return this.dna.equals(tRex.dna);
+        }
         return false;
     }
 
