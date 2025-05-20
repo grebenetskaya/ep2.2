@@ -35,7 +35,9 @@ public class Arena {
      */
     public Arena(BattleSimulation sim, DinosaurCollection fighters) {
         // TODO: implementation
-
+        this.sim = sim;
+        this.roster = this.buildRoster(fighters);
+        this.scoreSheet = new int[this.roster.length];
     }
 
     /**
@@ -49,8 +51,12 @@ public class Arena {
      */
     private Dinosaur[] buildRoster(DinosaurCollection fighters) {
         // TODO: implementation
-
-        return null;
+        var iter = fighters.iterator();
+        Dinosaur[] roster = new Dinosaur[fighters.size()]; // ✔️ масив створюється тут
+        for (int i = 0; i < roster.length; i++) {
+            roster[i] = iter.next();
+        }
+        return roster;
     }
 
 
@@ -71,6 +77,18 @@ public class Arena {
      */
     public void runTournament() {
         // TODO: implementation
+        for (int a = 0; a < roster.length - 1; a++) {
+            for (int b = a + 1; b < roster.length; b++) {
+                Dinosaur dinoA = roster[a];
+                Dinosaur dinoB = roster[b];
+                Dinosaur winner = sim.executeFight(dinoA, dinoB);
+                if (winner == dinoA) {
+                    scoreSheet[a]++;
+                } else if (winner == dinoB) {
+                    scoreSheet[b]++;
+                }
+            }
+        }
     }
 
     /**
@@ -85,7 +103,6 @@ public class Arena {
      */
     public TournamentResultIterator getResultIterator() {
         // TODO: implementation
-
-        return null;
+        return new TournamentResultIterator(this.roster, this.scoreSheet);
     }
 }

@@ -28,8 +28,50 @@ public class ArenaBattleSimulation implements BattleSimulation {
     @Override
     public Dinosaur executeFight(Dinosaur dinoA, Dinosaur dinoB) {
         // TODO: implementation
+        if ( dinoA== null && dinoB == null) {
+            return null;
+        }
+        if (dinoA == null) {
+            return dinoB;
+        }
+        if (dinoB == null) {
+            return dinoA;
+        }
 
-        return null;
+        logFight(dinoA, dinoB);
+
+        var behaviorA = dinoA.getFightingBehavior();
+        var behaviorB = dinoB.getFightingBehavior();
+
+        int scoreA = 0;
+        int scoreB = 0;
+
+        for (int i = 0; i < ArenaFightingBehavior.BATTLEPLAN_SIZE; i++) {
+            Action moveA = behaviorA.getPlannedAction(i);
+            Action moveB = behaviorB.getPlannedAction(i);
+
+            int outcome = determineOutcome(moveA, moveB);
+            logRound(i, moveA, moveB, outcome);
+
+            if (outcome < 0) scoreA++;
+            else if (outcome > 0) scoreB++;
+        }
+
+        int finalResult = Integer.compare(scoreB, scoreA);
+        logResult(finalResult, dinoA, dinoB);
+
+        return (finalResult == 0) ? null : (finalResult < 0 ? dinoA : dinoB);
+    }
+
+    private int determineOutcome(Action a, Action b) {
+        if (a == b) return 0;
+
+        return switch (a) {
+            case NONE -> 1;
+            case DODGE -> (b == Action.TAIL_WHIP) ? 1 : -1;
+            case BITE -> (b == Action.DODGE) ? 1 : -1;
+            case TAIL_WHIP -> (b == Action.BITE) ? 1 : -1;
+        };
     }
 
     /**
@@ -53,8 +95,7 @@ public class ArenaBattleSimulation implements BattleSimulation {
     @Override
     public int executeAction(Action actionA, Action actionB) {
         // TODO: implementation
-
-        return 0;
+        return determineOutcome(actionA, actionB);
     }
 
     /**

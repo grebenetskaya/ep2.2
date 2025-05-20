@@ -23,7 +23,8 @@ public class DinosaurFilteringIterator {
      */
     public DinosaurFilteringIterator(AbstractListNode current, Predicate filterCriterion) {
         // TODO: implementation
-
+        this.current = current;
+        this.filterCriterion = filterCriterion;
     }
 
     /**
@@ -35,8 +36,10 @@ public class DinosaurFilteringIterator {
      */
     public boolean hasNext() {
         // TODO: implementation
-
-        return false;
+        while (current != null && !filterCriterion.test(current.value())) {
+            current = current.next();
+        }
+        return current != null;
     }
 
     /**
@@ -49,7 +52,9 @@ public class DinosaurFilteringIterator {
      */
     public Dinosaur next() {
         // TODO: implementation
-
-        return null;
+        if (!this.hasNext()) return null;
+        var current = this.current;
+        this.current = current.next();
+        return current.value();
     }
 }

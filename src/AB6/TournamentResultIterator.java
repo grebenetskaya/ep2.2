@@ -14,6 +14,8 @@ public class TournamentResultIterator {
 
     // TODO: variable declarations (optional)
 
+    private boolean[] mask;
+    private int unmasked;
     /**
      * Constructs a TournamentResultIterator to iterate over the tournament results.
      *
@@ -22,7 +24,10 @@ public class TournamentResultIterator {
      */
     public TournamentResultIterator(Dinosaur[] roster, int[] scoreSheet) {
         // TODO: implementation
-
+        this.roster = roster;
+        this.scoreSheet = scoreSheet;
+        this.mask = new boolean[this.roster.length];
+        this.unmasked = this.roster.length;
     }
 
     /**
@@ -37,8 +42,7 @@ public class TournamentResultIterator {
      */
     public boolean hasNext() {
         // TODO: implementation
-
-        return false;
+        return unmasked != 0;
     }
 
     /**
@@ -60,7 +64,16 @@ public class TournamentResultIterator {
      */
     public Dinosaur next() {
         // TODO: implementation
+        if (!this.hasNext()) return null;
 
-        return null;
+        int maxScore = -1, maxIndex = 0;
+        for (int i = 0; i < roster.length; i++) {
+            if (!this.mask[i] && this.scoreSheet[i] > maxScore) {
+                maxScore = this.scoreSheet[i];
+                maxIndex = i;
+            }
+        }this.mask[maxIndex] = true;
+        this.unmasked--;
+        return this.roster[maxIndex];
     }
 }
