@@ -2,6 +2,8 @@ package AB7;
 
 import AB7.Interfaces.Card;
 
+import java.util.Objects;
+
 /**
  * Represents a playing card for the Blackjack game.
  * A card consists of a suit and a value. The suit can be hearts, diamonds, clubs, or spades, and the value
@@ -11,6 +13,8 @@ import AB7.Interfaces.Card;
 public class BJCard implements Card {
     // TODO: variable declarations (optional)
 
+    private Suit suit;
+    private Value value;
     /**
      * Constructs a new BJCard object representing a playing card in the game of Blackjack.
      *
@@ -19,7 +23,8 @@ public class BJCard implements Card {
      */
     public BJCard(Suit suit, Value value) {
         // TODO: implementation
-
+        this.suit = suit;
+        this.value = value;
     }
 
     /**
@@ -32,7 +37,7 @@ public class BJCard implements Card {
     public Suit getSuit() {
         // TODO: implementation
 
-        return null;
+        return this.suit;
     }
 
     /**
@@ -45,7 +50,7 @@ public class BJCard implements Card {
     public Value getValue() {
         // TODO: implementation
 
-        return null;
+        return this.value;
     }
 
     /**
@@ -59,8 +64,18 @@ public class BJCard implements Card {
     @Override
     public int getScore() {
         // TODO: implementation
-
-        return 0;
+        return switch (value) {
+            case TWO -> 2;
+            case THREE -> 3;
+            case FOUR -> 4;
+            case FIVE -> 5;
+            case SIX -> 6;
+            case SEVEN -> 7;
+            case EIGHT -> 8;
+            case NINE -> 9;
+            case TEN, JACK, QUEEN, KING -> 10;
+            case ACE -> 11;
+        };
     }
 
     /**
@@ -73,8 +88,7 @@ public class BJCard implements Card {
     @Override
     public String toString() {
         // TODO: implementation
-
-        return null;
+            return value + " of " + suit + " (" + getScore() + ")";
     }
 
     /**
@@ -87,8 +101,13 @@ public class BJCard implements Card {
     @Override
     public boolean equals(Object obj) {
         // TODO: implementation
-
-        return false;
+        if (this == obj) return true;
+        if (!(obj instanceof BJCard other)) return false;
+        return suit == other.suit && value == other.value;
+    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(suit, value);
     }
 
 }

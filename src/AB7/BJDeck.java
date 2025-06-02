@@ -4,6 +4,7 @@ import AB7.Interfaces.Card;
 import AB7.Interfaces.Deck;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Class represents a full deck of 52 playing cards for the game of Blackjack.
@@ -20,13 +21,20 @@ public class BJDeck implements Deck {
     private ArrayList<Card> cards = null;
 
     // TODO: variable declarations (optional)
+    private int currentIndex;
 
     /**
      * Creates the deck of 52 cards for a game of Blackjack.
      */
     public BJDeck() {
         // TODO: implementation
-
+        cards = new ArrayList<>();
+        for (Card.Suit suit : Card.Suit.values()) {
+            for (Card.Value value : Card.Value.values()) {
+                cards.add(new BJCard(suit, value));
+            }
+        }
+        currentIndex = 0;
     }
 
     /**
@@ -39,8 +47,10 @@ public class BJDeck implements Deck {
     @Override
     public Card drawCard() throws OutOfCardsException {
         // TODO: implementation
-
-        return null;
+        if (currentIndex >= cards.size()) {
+            throw new OutOfCardsException("No more cards in the deck.");
+        }
+        return cards.get(currentIndex++);
     }
 
     /**
@@ -52,7 +62,9 @@ public class BJDeck implements Deck {
     @Override
     public void shuffle() {
         // TODO: implementation
-
+        Collections.shuffle(cards);
+        currentIndex = 0;
+        System.out.println("Deck shuffled!");
     }
 
 }

@@ -15,7 +15,7 @@ import AB7.Interfaces.Hand;
  */
 public class BJDealer implements Dealer {
     // TODO: uncomment this declaration. Do not alter its signature!
-    // private final Deck deck;  // the deck of cards the dealer operates with
+    private final Deck deck;  // the deck of cards the dealer operates with
 
     // TODO: variable declarations (optional)
 
@@ -28,7 +28,9 @@ public class BJDealer implements Dealer {
      */
     public BJDealer(Deck deck) {
         // TODO: implementation
-
+        if (deck == null) throw new IllegalArgumentException("Deck must not be null.");
+        this.deck = deck;
+        //this.deck.shuffle();
     }
 
     /**
@@ -41,8 +43,16 @@ public class BJDealer implements Dealer {
     @Override
     public Card dealCard() throws BadDeckException {
         // TODO: implementation
-
-        return null;
+        try {
+            return deck.drawCard();
+        } catch (OutOfCardsException e) {
+            deck.shuffle();
+            try {
+                return deck.drawCard();
+            } catch (OutOfCardsException ex) {
+                throw new BadDeckException("Deck is unusable even after shuffling.");
+            }
+        }
     }
 
     /**
@@ -51,7 +61,7 @@ public class BJDealer implements Dealer {
     @Override
     public void shuffleDeck() {
         // TODO: implementation
-
+        deck.shuffle();
     }
 
     /**
@@ -80,8 +90,15 @@ public class BJDealer implements Dealer {
     @Override
     public int playAction(Hand dealerHand) throws BadDeckException {
         // TODO: implementation
+        if (dealerHand == null) throw new IllegalArgumentException("Dealer hand must not be null.");
+        if (dealerHand.getScore() == 100) return 100;  // Blackjack
 
-        return 0;
+        while (dealerHand.getScore() <= 16 && dealerHand.getScore() > 0) {
+            dealerHand.addCard(dealCard());
+        }
+
+        return dealerHand.getScore();
     }
-
 }
+
+

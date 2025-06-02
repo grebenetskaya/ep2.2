@@ -14,7 +14,7 @@ public class BJHand implements Hand {
     private ArrayList<Card> cards = null;
 
     // TODO: variable declarations (optional)
-
+    private boolean locked = false;
     /**
      * Constructs a new BJHand object representing a hand of cards in Blackjack.
      *
@@ -24,7 +24,7 @@ public class BJHand implements Hand {
      */
     public BJHand() {
         // TODO: implementation
-
+        cards = new ArrayList<>();
     }
 
     /**
@@ -36,8 +36,8 @@ public class BJHand implements Hand {
      */
     private boolean isBlackJack() {
         // TODO: implementation
+            return cards.size() == 2 && calculateRawScore() == 21;
 
-        return false;
     }
 
     /**
@@ -53,8 +53,16 @@ public class BJHand implements Hand {
     @Override
     public int addCard(Card card) throws IllegalOperationException {
         // TODO: implementation
-
-        return 0;
+        if (card == null) throw new IllegalArgumentException("Card must not be null");
+        if (locked) {
+            throw new IllegalOperationException("Cannot add card to busted or Blackjack hand.");
+        }
+        cards.add(card);
+        int score = getScore();
+        if (score == 0 || score == 100) {
+            locked = true;
+        }
+        return score;
     }
 
     /**
@@ -75,7 +83,9 @@ public class BJHand implements Hand {
     public int getScore() {
         // TODO: implementation
 
-        return 0;
+            if (isBlackJack()) return 100;
+            int total = calculateRawScore();
+            return total > 21 ? 0 : total;
     }
 
     /**
@@ -87,7 +97,8 @@ public class BJHand implements Hand {
     @Override
     public void clear() {
         // TODO: implementation
-
+        cards.clear();
+        locked = false;
     }
 
     /**
@@ -99,8 +110,13 @@ public class BJHand implements Hand {
     @Override
     public Hand clone() {
         // TODO: implementation
-
-        return null;
+        try {
+            BJHand cloned = new BJHand();
+            cloned.cards.addAll(this.cards); // Card is immutable, safe to shallow copy
+            return cloned;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -111,7 +127,31 @@ public class BJHand implements Hand {
     @Override
     public String toString() {
         // TODO: implementation
+        StringBuilder sb = new StringBuilder("[ ");
+        for (int i = 0; i < cards.size(); i++) {
+            sb.append(cards.get(i).toString());
+            if (i < cards.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append(" ]");
+        return sb.toString();
+    }
 
-        return null;
+
+    private int calculateRawScore() {
+        int total = 0;
+        int aceCount = 0;
+        for (Card c : cards) {
+            int score = c.getScore();
+            if (score == 11) aceCount++;
+            total += score;
+        }
+        while (total > 21 && aceCount > 0) {
+            total -= 10;
+            aceCount--;
+        }
+
+        return total;
     }
 }
